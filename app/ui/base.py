@@ -2,10 +2,10 @@
 
 from __future__ import annotations
 
-from PySide6.QtCore import Qt
-from PySide6.QtGui import QColor
+from PySide6.QtCore import QPointF, Qt
+from PySide6.QtGui import QColor, QPainter, QPen
 from PySide6.QtWidgets import (
-    QAbstractSpinBox,
+    QComboBox,
     QDoubleSpinBox,
     QFrame,
     QGraphicsDropShadowEffect,
@@ -45,14 +45,18 @@ def vlayout(margins=(22, 22, 22, 22), spacing=14) -> QVBoxLayout:
 
 def number_input(value: float = 0.0, minimum: float = 0.0, maximum: float = 1e9,
                  decimals: int = 0, suffix: str = "", width: int = 190) -> QDoubleSpinBox:
-    """创建一个苹果风格的数值输入框（无步进按钮、右对齐、带单位）。"""
+    """创建一个苹果风格的数值输入框（步进按钮由 QSS 隐藏、右对齐、带单位）。
+
+    注意：步进按钮不能通过 NoButtons 隐藏——在 QSS 样式下会导致内部编辑区
+    宽度坍缩为 1px；改为保留按钮并用主题样式把按钮宽高设为 0。
+    """
     box = QDoubleSpinBox()
-    box.setButtonSymbols(QAbstractSpinBox.NoButtons)
     box.setDecimals(decimals)
     box.setRange(minimum, maximum)
     box.setValue(value)
     box.setAlignment(Qt.AlignRight)
     box.setFixedWidth(width)
+    box.setFixedHeight(40)
     box.setSingleStep(1.0)
     if suffix:
         box.setSuffix(" " + suffix)
@@ -83,10 +87,27 @@ def section_title(text: str, parent: QWidget | None = None) -> QLabel:
     return lbl
 
 
-def combo_box(items: list[str], current: int = 0, width: int = 190):
-    """苹果风格下拉框。"""
-    from PySide6.QtWidgets import QComboBox
-    box = QComboBox()
+class ComboBox(QComboBox):
+    """自带细线箭头的下拉框（QSS 隐藏默认箭头后补绘）。"""
+
+    def paintEvent(self, event):  # noqa: N802
+        super().paintEvent(event)
+        painter = QPainter(self)
+        painter.setRenderHint(QPainter.Antialiasing, True)
+        pen = QPen(QColor(theme.Palette.COMBO_ARROW), 1.6)
+        pen.setCapStyle(Qt.RoundCap)
+        pen.setJoinStyle(Qt.RoundJoin)
+        painter.setPen(pen)
+        cx = self.width() - 14.0
+        cy = self.height() / 2.0
+        painter.drawLine(QPointF(cx - 4, cy - 2), QPointF(cx, cy + 2))
+        painter.drawLine(QPointF(cx, cy + 2), QPointF(cx + 4, cy - 2))
+        painter.end()
+
+
+def combo_box(items: list[str], current: int = 0, width: int = 190) -> ComboBox:
+    """主题化下拉框。"""
+    box = ComboBox()
     box.addItems(items)
     box.setCurrentIndex(current)
     box.setFixedWidth(width)

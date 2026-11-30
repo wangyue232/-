@@ -167,6 +167,7 @@ class FlexurePage(QWidget):
             item = self.result_body.takeAt(0)
             w = item.widget()
             if w is not None:
+                w.setParent(None)
                 w.deleteLater()
 
     def _compute(self):
@@ -197,7 +198,7 @@ class FlexurePage(QWidget):
 
     def _show_error(self, msg: str):
         self._clear_result()
-        lbl = QLabel("✗  " + msg)
+        lbl = QLabel("×  " + msg)
         lbl.setObjectName("conclusionBad")
         lbl.setWordWrap(True)
         self.result_body.addWidget(lbl)
@@ -206,7 +207,7 @@ class FlexurePage(QWidget):
         self._clear_result()
 
         # 结论
-        conclusion = QLabel("✓  满足规范要求" if res.ok else "✗  不满足规范要求")
+        conclusion = QLabel("√  满足规范要求" if res.ok else "×  不满足规范要求")
         conclusion.setObjectName("conclusionOk" if res.ok else "conclusionBad")
         self.result_body.addWidget(conclusion)
 
@@ -224,8 +225,7 @@ class FlexurePage(QWidget):
 
         # 分隔线
         line = QFrame()
-        line.setFrameShape(QFrame.HLine)
-        line.setStyleSheet("background: #E5E5EA; max-height: 1px; border: none;")
+        line.setObjectName("divider")
         self.result_body.addWidget(line)
 
         # 明细

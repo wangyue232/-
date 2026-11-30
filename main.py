@@ -13,6 +13,7 @@ def main() -> int:
     app = QApplication(sys.argv)
     app.setApplicationName(APP_NAME)
     app.setStyle("Fusion")  # 保证 QSS 在各平台渲染一致
+    theme.apply_theme(theme.DEFAULT_THEME)
     app.setStyleSheet(theme.qss())
 
     win = MainWindow()
